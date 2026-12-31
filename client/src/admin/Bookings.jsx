@@ -1,0 +1,25 @@
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { MessageCircle, Phone, Search } from 'lucide-react';
+import { api, query, useApi } from '../lib/api.js';
+import { day, inr, phoneText, telHref, waHref } from '../lib/format.js';
+import PriceTable from '../components/Price.jsx';
+import { Dialog, Empty, Field, Note, Pager, Problem, Spinner, Status } from '../components/ui.jsx';
+import { Head, Table, Td } from './bits.jsx';
+
+const ACTION = { Confirmed: 'Confirm', Rejected: 'Reject', Cancelled: 'Cancel booking', Active: 'Bike handed over', Completed: 'Bike returned' };
+const say = (b) => ({ Confirmed: `your booking ${b.bookingId} is confirmed. Bike: ${b.bikeName}, ${day(b.from)} to ${day(b.to)}. Please bring your original documents.`, Rejected: `sorry, we cannot accept booking ${b.bookingId} for the ${b.bikeName}.`, Cancelled: `your booking ${b.bookingId} for the ${b.bikeName} is cancelled.` }[b.status] || `this is about your booking ${b.bookingId} for the ${b.bikeName}.`);
+function Details({ b, onClose, onChanged }) {
+  const [note, setNote] = useState(''), [state, set] = useState({}), c = b.customer;
+  const move = async (status) => { if (['Rejected', 'Cancelled'].includes(status) && !confirm(`${ACTION[status]}? This cannot be undone.`)) return; set({ busy: true }); try { const r = await api(`/bookings/${b._id}/status`, { method: 'PATCH', body: { status, note } }); onChanged(r.booking); setNote(''); set({ ok: `Booking is now ${status.toLowerCase()}. Tell the customer on WhatsApp or by phone.` }); } catch (e) { set({ error: e.message }); } };
+  return <Dialog title={`Booking ${b.bookingId}`} onClose={onClose}><div className="space-y-5"><div className="flex items-center justify-between"><p className="text-lg font-semibold">{b.bikeName}</p><Status value={b.status} /></div><p>{day(b.from)} to {day(b.to)}</p>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 rounded-lg bg-raise p-4">{[['Customer', c.name], ['Mobile', phoneText(c.mobile)], ['Email', c.email], ['Address', c.address], ['Licence', c.licence], ['Sent', day(b.createdAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })]].map(([k, v]) => <div key={k} className="contents"><dt className="text-mute">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>
+    <div className="flex gap-3"><a className="btn btn-line btn-sm" href={telHref(c.mobile)}><Phone className="size-4" />Call</a><a className="btn btn-line btn-sm" target="_blank" rel="noreferrer" href={waHref(c.mobile, `Hello ${c.name}, ${say(b)}`)}><MessageCircle className="size-4" />WhatsApp</a></div><PriceTable parts={b.parts} total={b.total} deposit={b.deposit} days={b.days} />
+    {b.next.length > 0 && <><Field label="Message for the customer (optional)" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} hint="Shown to them under My bookings" /><div className="flex flex-wrap gap-3">{b.next.map((s, i) => <button key={s} disabled={state.busy} onClick={() => move(s)} className={`btn ${i ? 'btn-line' : 'btn-hot'}`}>{ACTION[s]}</button>)}</div></>}<Note {...state} /></div></Dialog>;
+}
+export default function Bookings() {
+  const [sp, setSp] = useSearchParams(), status = sp.get('status') || '', q = sp.get('q') || '', page = sp.get('page') || '', { data, error, reload } = useApi('/bookings' + query({ status, q, page })), [open, setOpen] = useState(null), change = (o) => setSp(new URLSearchParams(query({ status, q, ...o })), { replace: true });
+  return <><Head title="Bookings" /><div className="mb-4 flex flex-wrap gap-3"><label className="relative min-w-60 flex-1"><span className="sr-only">Search bookings</span><Search className="absolute left-3 top-3.5 size-4 text-mute" /><input type="search" className="field pl-9" placeholder="Booking ID, name, mobile or bike" value={q} onChange={(e) => change({ q: e.target.value })} /></label><select className="field !w-auto" aria-label="Status" value={status} onChange={(e) => change({ status: e.target.value })}><option value="">All statuses</option>{['Pending', 'Confirmed', 'Active', 'Completed', 'Rejected', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}</select></div>
+    {error ? <Problem text={error} retry={reload} /> : !data ? <Spinner /> : !data.items.length ? <Empty title="No bookings here" /> : <Table head={['Booking', 'Customer', 'Bike', 'Dates', 'Rent', 'Status', '']}>{data.items.map((b) => <tr key={b._id}><Td className="font-semibold">{b.bookingId}</Td><Td>{b.customer.name}<span className="block text-sm text-mute">{b.customer.mobile}</span></Td><Td>{b.bikeName}</Td><Td>{day(b.from)} to {day(b.to)}</Td><Td>{inr(b.total)}</Td><Td><Status value={b.status} /></Td><Td><button className="btn btn-line btn-sm" onClick={() => setOpen(b)}>Open</button></Td></tr>)}</Table>}
+    <Pager page={data?.page} pages={data?.pages} onPage={(p) => change({ page: p })} />{open && <Details b={open} onClose={() => setOpen(null)} onChanged={(b) => { setOpen(b); reload(); }} />}</>;
+}
