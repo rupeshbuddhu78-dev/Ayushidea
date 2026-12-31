@@ -7,21 +7,21 @@ import { adminLogin, requireAdmin } from '../middleware/auth.js';
 import { loginLimit } from '../middleware/limits.js';
 
 const r = Router(), ROUNDS = 12;
-r.get('/me', async (req, res) => { const a = await adminLogin.current(req); res.json({ admin: a ? { username: a.username } : null, setup: !a && !(await Admin.countDocuments()) }); });
+r.get('/me', async (req, res) => { const a = await adminLogin.current(req); res.json({ admin: a ? { mobile: a.mobile } : null, setup: !a && !(await Admin.countDocuments()) }); });
 // The first visitor creates the owner account. After that this is closed for good.
 r.post('/setup', loginLimit, async (req, res) => {
   const b = parse(setupSchema, req.body);
   if (await Admin.countDocuments()) throw new HttpError(409, 'An admin account already exists');
   let a;
-  try { a = await Admin.create({ key: 'owner', username: b.username, passwordHash: await bcrypt.hash(b.password, ROUNDS) }); } catch (e) { if (e.code === 11000) throw new HttpError(409, 'An admin account already exists'); throw e; }
-  adminLogin.signIn(res, a); res.status(201).json({ admin: { username: a.username } });
+  try { a = await Admin.create({ key: 'owner', mobile: b.mobile, passwordHash: await bcrypt.hash(b.password, ROUNDS) }); } catch (e) { if (e.code === 11000) throw new HttpError(409, 'An admin account already exists'); throw e; }
+  adminLogin.signIn(res, a); res.status(201).json({ admin: { mobile: a.mobile } });
 });
 const DUMMY = bcrypt.hashSync('no such account', ROUNDS);
 r.post('/login', loginLimit, async (req, res) => {
-  const b = parse(loginSchema, req.body), a = await Admin.findOne({ username: b.username });
+  const b = parse(loginSchema, req.body), a = await Admin.findOne({ mobile: b.mobile });
   const ok = await bcrypt.compare(b.password, a?.passwordHash || DUMMY); // same work whether or not the name exists
-  if (!a || !ok) throw new HttpError(401, 'Wrong username or password');
-  adminLogin.signIn(res, a); res.json({ admin: { username: a.username } });
+  if (!a || !ok) throw new HttpError(401, 'Wrong mobile number or password');
+  adminLogin.signIn(res, a); res.json({ admin: { mobile: a.mobile } });
 });
 r.post('/logout', (req, res) => { adminLogin.signOut(res); res.json({ ok: true }); });
 r.post('/password', loginLimit, requireAdmin, async (req, res) => {

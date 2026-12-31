@@ -3,7 +3,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { Booking, Customer } from '../models/index.js';
 import { HttpError, bad } from '../lib/errors.js';
-import { parse, signupSchema, customerLoginSchema, pageOf, passwordSchema } from '../lib/validate.js';
+import { parse, signupSchema, loginSchema, pageOf, passwordSchema } from '../lib/validate.js';
 import { customerLogin, requireCustomer } from '../middleware/auth.js';
 import { accountLimit } from '../middleware/limits.js';
 import { forCustomer } from '../lib/booking-view.js';
@@ -25,7 +25,7 @@ r.post('/signup', accountLimit, async (req, res) => {
   customerLogin.signIn(res, c); res.status(201).json({ account: view(c) });
 });
 r.post('/login', accountLimit, async (req, res) => {
-  const b = parse(customerLoginSchema, req.body), c = await Customer.findOne({ mobile: b.mobile });
+  const b = parse(loginSchema, req.body), c = await Customer.findOne({ mobile: b.mobile });
   const ok = await bcrypt.compare(b.password, c?.passwordHash || DUMMY); // same work whether or not the account exists
   if (!c?.passwordHash || !ok) throw new HttpError(401, 'Wrong mobile number or password');
   customerLogin.signIn(res, c); res.json({ account: view(c) });

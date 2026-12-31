@@ -18,12 +18,11 @@ const link = z.string().trim().max(600).refine((v) => !v || /^https:\/\/[^\s"'<>
 const image = z.object({ url: link.refine((v) => v, 'A photo link is empty'), publicId: opt(), credit: opt() });
 const lines = z.array(z.string().trim().max(300)).max(40).optional().default([]).transform((l) => l.filter(Boolean));
 
-export const loginSchema = z.object({ username: text('Username', 60), password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required').max(200) });
+export const loginSchema = z.object({ mobile, password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required').max(200) });
 const newPassword = z.string({ required_error: 'Password is required' }).min(8, 'Password must have at least 8 characters').max(72, 'Password is too long');
-export const setupSchema = z.object({ username: text('Username', 60), password: newPassword });
+export const setupSchema = z.object({ mobile, password: newPassword });
 export const passwordSchema = z.object({ old: z.string().max(200), password: newPassword });
 export const signupSchema = z.object({ name: text('Name', 80), mobile, email, password: newPassword });
-export const customerLoginSchema = z.object({ mobile, password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required').max(200) });
 export const resetSchema = z.object({ password: newPassword });
 export const bikeSchema = z.object({
   name: text('Bike name', 100), brand: text('Brand', 60), category: z.enum(CATEGORIES, { errorMap: () => ({ message: 'Select a category' }) }),

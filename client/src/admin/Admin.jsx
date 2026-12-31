@@ -18,10 +18,10 @@ function Login({ setup, onDone }) {
   const [state, set] = useState({}); useTitle('Admin login');
   async function send(e) {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); if (setup && f.password !== f.again) return set({ error: 'The two passwords are not the same' });
-    set({ busy: true }); try { await api(setup ? '/auth/setup' : '/auth/login', { method: 'POST', body: { username: f.username, password: f.password } }); onDone(); } catch (x) { set({ error: x.message }); }
+    set({ busy: true }); try { await api(setup ? '/auth/setup' : '/auth/login', { method: 'POST', body: { mobile: f.mobile, password: f.password } }); onDone(); } catch (x) { set({ error: x.message }); }
   }
-  return <div className="grid min-h-dvh place-items-center p-5"><form onSubmit={send} className="card w-full max-w-md space-y-5 p-7"><div><h1 className="text-4xl font-bold">{setup ? 'Create the admin account' : 'Admin login'}</h1>{setup && <p className="mt-2 text-mute">This can be done once. Choose a username and a password that only you know.</p>}</div>
-    <Field label="Username" name="username" required autoComplete="username" maxLength={60} /><Field label="Password" name="password" type="password" required minLength={setup ? 8 : 1} autoComplete={setup ? 'new-password' : 'current-password'} hint={setup ? 'At least 8 characters' : ''} />{setup && <Field label="Password again" name="again" type="password" required autoComplete="new-password" />}
+  return <div className="grid min-h-dvh place-items-center p-5"><form onSubmit={send} className="card w-full max-w-md space-y-5 p-7"><div><h1 className="text-4xl font-bold">{setup ? 'Create the admin account' : 'Admin login'}</h1>{setup && <p className="mt-2 text-mute">This can be done once. Log in later with this mobile number and password.</p>}</div>
+    <Field label="Mobile number" name="mobile" type="tel" inputMode="numeric" required autoComplete="username" /><Field label="Password" name="password" type="password" required minLength={setup ? 8 : 1} autoComplete={setup ? 'new-password' : 'current-password'} hint={setup ? 'At least 8 characters' : ''} />{setup && <Field label="Password again" name="again" type="password" required autoComplete="new-password" />}
     <Note error={state.error} /><button className="btn btn-hot w-full" disabled={state.busy}>{setup ? 'Create account' : 'Log in'}</button><p><Link to="/" className="text-mute hover:text-ember">Back to the website</Link></p></form></div>;
 }
 function Password({ onClose }) {
