@@ -5,6 +5,7 @@ export const NEXT = { Pending: ['Confirmed', 'Rejected', 'Cancelled'], Confirmed
 const schema = new Schema({
   bookingId: { type: String, required: true, unique: true },
   bike: { type: Schema.Types.ObjectId, ref: 'Bike', required: true, index: true },
+  account: { type: Schema.Types.ObjectId, ref: 'Customer', default: null, index: true },
   bikeName: String, bikeSlug: String, bikeImage: String, pickupLocation: String,
   customer: { name: String, mobile: String, email: String, address: String, licence: String },
   from: { type: String, required: true }, // YYYY-MM-DD

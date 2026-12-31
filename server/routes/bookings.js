@@ -2,10 +2,11 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { Bike, Booking, Customer, HOLDS_BIKE, NEXT, STATUSES } from '../models/index.js';
 import { HttpError, bad, notFound } from '../lib/errors.js';
-import { parse, bookingSchema, lookupSchema, statusSchema, isId, like, pageOf, today } from '../lib/validate.js';
+import { parse, bookingSchema, statusSchema, isId, like, pageOf, today } from '../lib/validate.js';
 import { quote, rentalDays, DAY } from '../../shared/pricing.js';
-import { requireAdmin } from '../middleware/auth.js';
-import { bookingLimit, lookupLimit } from '../middleware/limits.js';
+import { requireAdmin, requireCustomer } from '../middleware/auth.js';
+import { forCustomer } from '../lib/booking-view.js';
+import { bookingLimit } from '../middleware/limits.js';
 
 const r = Router();
 // Changes that depend on a bike's calendar run one after another, so two confirmations can never cross.
@@ -18,9 +19,8 @@ function inTurn(key, job) {
 const clash = (bike, from, to, except) => Booking.findOne({ bike, status: { $in: HOLDS_BIKE }, from: { $lte: to }, to: { $gte: from }, ...(except && { _id: { $ne: except } }) }).lean();
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const newId = () => 'BK' + Array.from(crypto.randomBytes(8), (b) => LETTERS[b % LETTERS.length]).join('');
-const forCustomer = ({ bookingId, bikeName, bikeSlug, bikeImage, pickupLocation, from, to, days, parts, total, deposit, status, note, createdAt, customer }) => ({ bookingId, bikeName, bikeSlug, bikeImage, pickupLocation, from, to, days, parts, total, deposit, status, note, createdAt, name: customer.name });
 
-r.post('/', bookingLimit, async (req, res) => {
+r.post('/', bookingLimit, requireCustomer, async (req, res) => {
   const b = parse(bookingSchema, req.body), now = today();
   if (b.from < now) throw bad('The pickup date is in the past');
   if (b.to < b.from) throw bad('The return date is before the pickup date');
@@ -29,15 +29,10 @@ r.post('/', bookingLimit, async (req, res) => {
   const bike = isId(b.bikeId) && await Bike.findById(b.bikeId).lean(); if (!bike) throw notFound('Bike');
   if (!bike.available) throw new HttpError(409, 'This bike is not available right now');
   if (await clash(bike._id, b.from, b.to)) throw new HttpError(409, 'This bike is already booked on some of these days. Please choose other dates');
-  const price = quote(bike.price, days), customer = { name: b.name, mobile: b.mobile, email: b.email, address: b.address, licence: b.licence };
-  const booking = await Booking.create({ bookingId: newId(), bike: bike._id, bikeName: bike.name, bikeSlug: bike.slug, bikeImage: bike.images[0]?.url || '', pickupLocation: bike.pickupLocation, customer, from: b.from, to: b.to, days, parts: price.parts, total: price.total, deposit: bike.deposit });
-  await Customer.updateOne({ mobile: b.mobile }, { $set: customer, $inc: { bookings: 1 } }, { upsert: true });
+  const price = quote(bike.price, days), customer = { name: b.name, mobile: req.customer.mobile, email: b.email, address: b.address, licence: b.licence };
+  const booking = await Booking.create({ bookingId: newId(), bike: bike._id, account: req.customer._id, bikeName: bike.name, bikeSlug: bike.slug, bikeImage: bike.images[0]?.url || '', pickupLocation: bike.pickupLocation, customer, from: b.from, to: b.to, days, parts: price.parts, total: price.total, deposit: bike.deposit });
+  await Customer.updateOne({ _id: req.customer._id }, { $set: { address: b.address, licence: b.licence }, $inc: { bookings: 1 } });
   res.status(201).json({ booking: forCustomer(booking) });
-});
-// Customers have no password: the booking ID together with the mobile number opens a booking.
-r.post('/lookup', lookupLimit, async (req, res) => {
-  const b = parse(lookupSchema, req.body), hit = await Booking.findOne({ bookingId: b.bookingId, 'customer.mobile': b.mobile }).lean();
-  if (!hit) throw new HttpError(404, 'No booking matches this ID and mobile number'); res.json({ booking: forCustomer(hit) });
 });
 
 r.get('/', requireAdmin, async (req, res) => {

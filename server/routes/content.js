@@ -1,8 +1,9 @@
 // Website settings, policies, enquiries and customers.
 import { Router } from 'express';
 import { Customer, Enquiry, Policy, WebsiteSettings } from '../models/index.js';
+import bcrypt from 'bcryptjs';
 import { notFound } from '../lib/errors.js';
-import { parse, enquirySchema, isId, like, pageOf, policySchema, settingsSchema } from '../lib/validate.js';
+import { parse, enquirySchema, isId, like, pageOf, policySchema, resetSchema, settingsSchema } from '../lib/validate.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { enquiryLimit } from '../middleware/limits.js';
 import { dropPhotos } from '../lib/cloudinary.js';
@@ -20,7 +21,7 @@ settings.put('/', requireAdmin, async (req, res) => {
 });
 
 export const policies = Router();
-policies.get('/', async (req, res) => res.json({ policies: await Policy.find({}).select('slug title order').sort({ order: 1 }).lean() }));
+policies.get('/', async (req, res) => res.json({ policies: await Policy.find({}).select(req.query.full === '1' ? 'slug title body order' : 'slug title order').sort({ order: 1 }).lean() }));
 policies.get('/:slug', async (req, res) => { const p = await Policy.findOne({ slug: req.params.slug }).lean(); if (!p) throw notFound('Page'); res.json({ policy: p }); });
 policies.put('/:slug', requireAdmin, async (req, res) => { const p = await Policy.findOneAndUpdate({ slug: req.params.slug }, { $set: parse(policySchema, req.body) }, { new: true }).lean(); if (!p) throw notFound('Page'); res.json({ policy: p }); });
 
@@ -34,8 +35,14 @@ enquiries.patch('/:id', requireAdmin, async (req, res) => { const e = isId(req.p
 enquiries.delete('/:id', requireAdmin, async (req, res) => { if (isId(req.params.id)) await Enquiry.deleteOne({ _id: req.params.id }); res.json({ ok: true }); });
 
 export const users = Router();
+// For customers who forgot their password: the owner sets a new one and tells them.
+users.post('/:id/password', requireAdmin, async (req, res) => {
+  const { password } = parse(resetSchema, req.body);
+  const c = isId(req.params.id) && await Customer.findOneAndUpdate({ _id: req.params.id }, { $set: { passwordHash: await bcrypt.hash(password, 12) }, $inc: { tokenVersion: 1 } }, { new: true });
+  if (!c) throw notFound('Customer'); res.json({ ok: true });
+});
 users.get('/', requireAdmin, async (req, res) => {
   const f = {}, { limit, page, skip } = pageOf(req.query); if (req.query.q) { const x = like(req.query.q); f.$or = [{ name: x }, { mobile: x }, { email: x }]; }
   const [items, total] = await Promise.all([Customer.find(f).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(), Customer.countDocuments(f)]);
-  res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
+  res.json({ items: items.map(({ passwordHash, tokenVersion, __v, ...c }) => ({ ...c, hasAccount: !!passwordHash })), total, page, pages: Math.max(1, Math.ceil(total / limit)) });
 });

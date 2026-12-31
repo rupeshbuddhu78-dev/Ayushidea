@@ -9,5 +9,5 @@ const make = (minutes, max, message = 'Too many attempts. Please try again later
 export const apiLimit = make(1, 300);
 export const loginLimit = make(15, 10);
 export const bookingLimit = make(60, 15, 'Too many bookings from here. Please call us instead');
-export const lookupLimit = make(15, 40);
+export const accountLimit = make(15, 20);
 export const enquiryLimit = make(60, 10);

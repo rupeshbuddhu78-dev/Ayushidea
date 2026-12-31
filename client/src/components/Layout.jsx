@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Facebook, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, Twitter, X, Youtube } from 'lucide-react';
+import { Clock, Facebook, Instagram, Mail, MapPin, LogIn, Menu, MessageCircle, Phone, Twitter, User, X, Youtube } from 'lucide-react';
 import { useSite } from '../lib/site.jsx';
+import { useAccount } from '../lib/account.jsx';
 import { useApi } from '../lib/api.js';
 import { phoneText, telHref, waHref } from '../lib/format.js';
 
-const LINKS = [['/', 'Home'], ['/bikes', 'All bikes'], ['/my-bookings', 'My bookings'], ['/about', 'About'], ['/contact', 'Contact']];
+const LINKS = [['/', 'Home'], ['/bikes', 'All bikes'], ['/policies', 'Rules and policies'], ['/my-bookings', 'My bookings'], ['/about', 'About'], ['/contact', 'Contact']];
 export const Logo = () => {
   const { site } = useSite();
   return <Link to="/" className="flex min-w-0 items-center gap-2.5">{site.logo ? <img src={site.logo} alt="" className="h-9 max-w-32 object-contain" /> : <img src="/icon.svg" alt="" className="size-8" />}<span className="truncate font-display text-2xl font-extrabold italic">{site.name}</span></Link>;
@@ -18,7 +19,7 @@ function Banner({ banner }) {
   return !banner.link ? <p className={cls}>{banner.text}</p> : banner.link.startsWith('/') ? <Link to={banner.link} className={cls + ' hover:underline'}>{banner.text}</Link> : <a href={banner.link} className={cls + ' hover:underline'}>{banner.text}</a>;
 }
 export default function Layout() {
-  const { site } = useSite(), { data } = useApi('/policies'), [open, setOpen] = useState(false), at = useLocation();
+  const { site } = useSite(), { account, ready } = useAccount(), { data } = useApi('/policies'), [open, setOpen] = useState(false), at = useLocation();
   useEffect(() => { setOpen(false); if (at.hash) document.querySelector(at.hash)?.scrollIntoView(); else window.scrollTo({ top: 0, behavior: 'instant' }); }, [at.pathname, at.hash]);
   const nav = ({ isActive }) => `py-2 font-medium transition-colors hover:text-ember ${isActive ? 'text-hot' : 'text-zinc-200'}`;
   return (
@@ -28,14 +29,14 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/80 backdrop-blur-xl">
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-7 md:flex">{LINKS.map(([to, t]) => <NavLink key={to} to={to} end className={nav}>{t}</NavLink>)}</nav>
+          <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">{LINKS.map(([to, t]) => <NavLink key={to} to={to} end className={nav}>{t}</NavLink>)}</nav>
           <div className="flex items-center gap-2">
-            <Link to="/bikes" className="btn btn-hot btn-sm hidden lg:inline-flex">Book your bike</Link>
-            {site.phone && <a href={telHref(site.phone)} aria-label="Call us" className="btn btn-line btn-sm md:hidden"><Phone className="size-4" /></a>}
-            <button className="btn btn-line btn-sm md:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
+            {ready && (account ? <Link to="/my-bookings" className="btn btn-line btn-sm" aria-label={`Your account, ${account.name}`}><User className="size-4" /><span className="hidden max-w-28 truncate sm:inline">{account.name.split(' ')[0]}</span></Link> : <Link to="/login" className="btn btn-hot btn-sm"><LogIn className="size-4" />Log in</Link>)}
+            {site.phone && <a href={telHref(site.phone)} aria-label="Call us" className="btn btn-line btn-sm hidden sm:inline-flex lg:hidden"><Phone className="size-4" /></a>}
+            <button className="btn btn-line btn-sm lg:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
           </div>
         </div>
-        <AnimatePresence>{open && <motion.nav aria-label="Mobile" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-line md:hidden"><div className="wrap flex flex-col py-3">{LINKS.map(([to, t]) => <NavLink key={to} to={to} end className={(s) => nav(s) + ' text-lg'}>{t}</NavLink>)}</div></motion.nav>}</AnimatePresence>
+        <AnimatePresence>{open && <motion.nav aria-label="Mobile" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-line lg:hidden"><div className="wrap flex flex-col py-3">{LINKS.map(([to, t]) => <NavLink key={to} to={to} end className={(s) => nav(s) + ' text-lg'}>{t}</NavLink>)}</div></motion.nav>}</AnimatePresence>
       </header>
       <main id="main" className="flex-1"><Outlet /></main>
       <footer className="mt-24 border-t border-line bg-panel">

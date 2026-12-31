@@ -22,6 +22,9 @@ export const loginSchema = z.object({ username: text('Username', 60), password: 
 const newPassword = z.string({ required_error: 'Password is required' }).min(8, 'Password must have at least 8 characters').max(72, 'Password is too long');
 export const setupSchema = z.object({ username: text('Username', 60), password: newPassword });
 export const passwordSchema = z.object({ old: z.string().max(200), password: newPassword });
+export const signupSchema = z.object({ name: text('Name', 80), mobile, email, password: newPassword });
+export const customerLoginSchema = z.object({ mobile, password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required').max(200) });
+export const resetSchema = z.object({ password: newPassword });
 export const bikeSchema = z.object({
   name: text('Bike name', 100), brand: text('Brand', 60), category: z.enum(CATEGORIES, { errorMap: () => ({ message: 'Select a category' }) }),
   modelYear: z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number({ invalid_type_error: 'Model year is not valid' }).int().min(1950, 'Model year is not valid').max(2100, 'Model year is not valid').nullable()),
@@ -35,11 +38,10 @@ export const bikeSchema = z.object({
 export const bikePatch = z.object({ available: z.boolean(), featured: z.boolean() }).partial();
 export const bookingSchema = z.object({
   bikeId: text('Bike', 30), from: date, to: date,
-  name: text('Name', 80), mobile, email, address: text('Address', 300),
+  name: text('Name', 80), email, address: text('Address', 300),
   licence: z.string({ required_error: 'Driving licence number is required' }).trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9 /-]{7,19}$/, 'Enter a valid driving licence number'),
   agree: z.literal(true, { errorMap: () => ({ message: 'Please accept the rental terms' }) }),
 });
-export const lookupSchema = z.object({ bookingId: text('Booking ID', 20).transform((v) => v.toUpperCase()), mobile });
 export const statusSchema = z.object({ status: z.enum(STATUSES), note: opt(300) });
 export const enquirySchema = z.object({ name: text('Name', 80), mobile, email: z.union([z.literal(''), email]).optional().default(''), message: text('Message', 1500) });
 export const settingsSchema = z.object({

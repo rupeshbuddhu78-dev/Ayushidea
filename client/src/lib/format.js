@@ -7,9 +7,3 @@ export const telHref = (n) => `tel:+91${n}`;
 export const waHref = (n, text = '') => `https://wa.me/91${n}${text ? '?text=' + encodeURIComponent(text) : ''}`;
 export const phoneText = (n) => `+91 ${n.slice(0, 5)} ${n.slice(5)}`;
 export const PLANS = [['daily', 'Day'], ['weekly', 'Week'], ['monthly', 'Month']];
-// Bookings made on this device, so My Bookings can list them. Nothing breaks if storage is blocked.
-const KEY = 'my-bookings';
-export const savedBookings = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l.slice(0, 10) : []; } catch { return []; } };
-const write = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* storage is off */ } };
-export const saveBooking = (b) => write([b, ...savedBookings().filter((x) => x.bookingId !== b.bookingId)].slice(0, 10));
-export const forgetBooking = (id) => write(savedBookings().filter((x) => x.bookingId !== id));

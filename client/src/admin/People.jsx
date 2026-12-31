@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Phone, Trash2 } from 'lucide-react';
+import { KeyRound, MessageCircle, Phone, Trash2 } from 'lucide-react';
 import { api, query, useApi } from '../lib/api.js';
 import { day, phoneText, telHref, waHref } from '../lib/format.js';
-import { Empty, Note, Pager, Problem, Spinner } from '../components/ui.jsx';
+import { Dialog, Empty, Field, Note, Pager, Problem, Spinner } from '../components/ui.jsx';
 import { Head, Table, Td } from './bits.jsx';
 const Reach = ({ mobile }) => <><a className="btn btn-line btn-sm" aria-label="Call" href={telHref(mobile)}><Phone className="size-4" /></a><a className="btn btn-line btn-sm" aria-label="WhatsApp" target="_blank" rel="noreferrer" href={waHref(mobile)}><MessageCircle className="size-4" /></a></>;
+function NewPassword({ c, onClose, onDone }) {
+  const [state, set] = useState({});
+  async function send(e) { e.preventDefault(); const { password } = Object.fromEntries(new FormData(e.currentTarget)); set({ busy: true }); try { await api(`/users/${c._id}/password`, { method: 'POST', body: { password } }); set({ ok: 'Saved. Tell the customer the new password and ask them to change it.' }); onDone(); } catch (x) { set({ error: x.message }); } }
+  return <Dialog title={`New password for ${c.name}`} onClose={onClose}><form onSubmit={send} className="space-y-4"><p className="text-mute">Make sure the person asking really owns {phoneText(c.mobile)}. Call that number first.</p><Field label="New password" name="password" required minLength={8} autoComplete="off" hint="At least 8 characters" /><Note {...state} />{!state.ok && <button className="btn btn-hot" disabled={state.busy}>Save password</button>}</form></Dialog>;
+}
 export function Customers() {
-  const [q, setQ] = useState(''), [page, setPage] = useState(1), { data, error, reload } = useApi('/users' + query({ q, page }));
-  return <><Head title="Customers" /><input type="search" aria-label="Search customers" className="field mb-4 max-w-md" placeholder="Name, mobile or email" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />{error ? <Problem text={error} retry={reload} /> : !data ? <Spinner /> : !data.items.length ? <Empty title="No customers yet">Everyone who sends a booking appears here.</Empty> : <Table head={['Name', 'Mobile', 'Email', 'Licence', 'Requests', '']}>{data.items.map((c) => <tr key={c._id}><Td><b className="font-semibold">{c.name}</b><span className="block text-sm text-mute">{c.address}</span></Td><Td className="whitespace-nowrap">{phoneText(c.mobile)}</Td><Td>{c.email}</Td><Td>{c.licence}</Td><Td><Link className="text-ember underline" to={`/admin/bookings?q=${c.mobile}`}>{c.bookings}</Link></Td><Td><div className="flex gap-2"><Reach mobile={c.mobile} /></div></Td></tr>)}</Table>}<Pager page={data?.page} pages={data?.pages} onPage={setPage} /></>;
+  const [pw, setPw] = useState(null), [q, setQ] = useState(''), [page, setPage] = useState(1), { data, error, reload } = useApi('/users' + query({ q, page }));
+  return <><Head title="Customers" /><input type="search" aria-label="Search customers" className="field mb-4 max-w-md" placeholder="Name, mobile or email" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />{error ? <Problem text={error} retry={reload} /> : !data ? <Spinner /> : !data.items.length ? <Empty title="No customers yet">Everyone who signs up appears here.</Empty> : <Table head={['Name', 'Mobile', 'Email', 'Licence', 'Requests', '']}>{data.items.map((c) => <tr key={c._id}><Td><b className="font-semibold">{c.name}</b><span className="block text-sm text-mute">{c.address}</span></Td><Td className="whitespace-nowrap">{phoneText(c.mobile)}</Td><Td>{c.email}</Td><Td>{c.licence}</Td><Td><Link className="text-ember underline" to={`/admin/bookings?q=${c.mobile}`}>{c.bookings}</Link></Td><Td><div className="flex gap-2"><Reach mobile={c.mobile} /><button className="btn btn-line btn-sm" aria-label={`Set a new password for ${c.name}`} title="Set a new password" onClick={() => setPw(c)}><KeyRound className="size-4" /></button></div></Td></tr>)}</Table>}{pw && <NewPassword c={pw} onClose={() => setPw(null)} onDone={reload} />}<Pager page={data?.page} pages={data?.pages} onPage={setPage} /></>;
 }
 export function Enquiries() {
   const [page, setPage] = useState(1), [err, setErr] = useState(''), { data, error, reload } = useApi('/enquiries' + query({ page })), run = (job) => job.then(() => { setErr(''); return reload(); }, (e) => setErr(e.message));

@@ -23,6 +23,14 @@ const BIKES = [
   bike('Kawasaki Ninja 300', 'Kawasaki', 'Sports', 2015, 296, 28, '39 PS', '6-speed manual', [2000, 12000, 34000, 7000], 'A smooth parallel twin in full green race dress, comfortable enough for a weekend away.', [photo('Kawasaki ninja 300 se 2015.jpg', 'Bmwkawa, CC BY-SA 4.0'), photo('2014 Kawasaki Ninja 300.jpg', 'DestinationFearFan, CC BY-SA 4.0')]),
 ];
 
+// Our own older sentences that are no longer true. Texts the owner has changed do not match and stay as they are.
+const OUTDATED = [
+  ['privacy-policy', '- This website uses one cookie, for the admin login only.', '- This website uses one cookie, to keep you logged in to your account.'],
+  ['privacy-policy', '- Your name, mobile number, email, address and driving licence number when you book.', '- Your name, mobile number and email when you create an account. Your password is stored only in scrambled form.\n- Your address and driving licence number when you book.'],
+  ['damage-and-accident-policy', '- You are responsible for damage caused during your rental that insurance does not cover.\n- We will show you the repair estimate.', '- The bike must come back without damage. If it is damaged during your rental, you pay the full cost of the repair or of the parts that must be replaced.\n- We take this from the deposit first. If the cost is higher, you pay the rest.\n- We will show you the repair bill or estimate.'],
+];
+const OLD_ANSWER = 'you can see the status under My Bookings with your booking ID and mobile number.', NEW_ANSWER = 'you can see the status in your account under My bookings.';
+
 const SITE = {
   name: 'BikeRent',
   heroTitle: 'Find Your Ride. Own The Road.',
@@ -32,7 +40,7 @@ const SITE = {
   faqs: [
     { q: 'What do I need to rent a bike?', a: 'Your original driving licence valid for that vehicle, a government photo ID and address proof. Each bike page lists what is needed.' },
     { q: 'When do I pay?', a: 'You pay the rent and the refundable deposit when you collect the bike. No payment is taken on this website.' },
-    { q: 'Is my booking final as soon as I send it?', a: 'No. It starts as Pending. We check it and confirm it, and you can see the status under My Bookings with your booking ID and mobile number.' },
+    { q: 'Is my booking final as soon as I send it?', a: 'No. It starts as Pending. We check it and confirm it, and you can see the status in your account under My bookings.' },
     { q: 'How is the rent worked out?', a: 'By days. A stay of 7 days uses the weekly price and 30 days the monthly price, and you are never charged more than the next bigger plan.' },
     { q: 'Can I cancel?', a: 'Yes. Call or message us with your booking ID. The cancellation policy lists the details.' },
   ],
@@ -40,7 +48,13 @@ const SITE = {
 
 export async function seed() {
   await WebsiteSettings.updateOne({ key: 'site' }, { $setOnInsert: SITE }, { upsert: true });
-  await Promise.all(POLICIES.map((p, order) => Policy.updateOne({ slug: p.slug }, { $setOnInsert: { title: p.title, body: p.body, order } }, { upsert: true })));
+  await Promise.all(POLICIES.map((p, order) => Policy.updateOne({ slug: p.slug }, { $setOnInsert: { title: p.title, body: p.body, order: p.order ?? order } }, { upsert: true })));
+  for (const [slug, from, to] of OUTDATED) {
+    const p = await Policy.findOne({ slug }).lean();
+    if (p?.body.includes(from)) await Policy.updateOne({ slug, body: p.body }, { $set: { body: p.body.replace(from, () => to) } });
+  }
+  const site = await WebsiteSettings.findOne({ key: 'site' }).lean();
+  if (site.faqs?.some((f) => f.a.includes(OLD_ANSWER))) await WebsiteSettings.updateOne({ key: 'site' }, { $set: { faqs: site.faqs.map((f) => ({ q: f.q, a: f.a.replace(OLD_ANSWER, NEW_ANSWER) })) } });
   // The flag is claimed first, so demo bikes never come back after the admin deletes them.
   const first = await WebsiteSettings.findOneAndUpdate({ key: 'site', demoAdded: { $ne: true } }, { $set: { demoAdded: true } });
   if (first && !(await Bike.countDocuments({}))) {

@@ -1,6 +1,31 @@
 // Starting texts. The owner should read, change and have them checked before relying on them.
 // A line that starts with "## " is a heading and "- " is a list item.
 export const POLICIES = [
+  { slug: 'rental-rules', title: 'Rental Rules', order: -1, body: `## Damage
+- The bike must come back without damage. If it is damaged during your rental, you pay the full cost of the repair.
+- Lost or broken parts, keys, papers or helmets are charged at the full price of replacing them.
+- The cost is taken from your deposit first. If it is higher than the deposit, you pay the rest.
+- Do not have the bike repaired without asking us.
+
+## Riding
+- Only the person named in the booking may ride. Do not lend or rent the bike to anyone else.
+- Rider and passenger must wear a helmet at all times.
+- No riding after drinking alcohol or taking drugs.
+- No racing, stunts or overloading.
+
+## Fines and police
+- Traffic fines and challans during your rental are yours to pay, even if they arrive later.
+- If the bike is seized because of something you did, you pay the cost of getting it back and the rent for those days.
+- If the bike is stolen or in an accident, call us and the police at once.
+
+## Return
+- Return the bike on the agreed date. Every late day is charged at the daily price.
+- Return it with the same fuel level. Missing fuel is charged.
+- The deposit is returned after we have checked the bike.
+
+## Before you ride
+- You must be at least 18 and bring your original driving licence, photo ID and address proof.
+- Check the bike with us at pickup and point out every mark, so you are not charged for old damage.` },
   { slug: 'terms-and-conditions', title: 'Terms and Conditions', body: `These terms apply to every booking made on this website.
 
 ## Booking
@@ -17,7 +42,8 @@ export const POLICIES = [
 - Follow all traffic laws. Fines during your rental are yours to pay.
 - Do not use the bike for racing, stunts, towing or anything against the law.` },
   { slug: 'privacy-policy', title: 'Privacy Policy', body: `## What we collect
-- Your name, mobile number, email, address and driving licence number when you book.
+- Your name, mobile number and email when you create an account. Your password is stored only in scrambled form.
+- Your address and driving licence number when you book.
 - Your name, mobile number, email and message when you contact us.
 
 ## Why we collect it
@@ -29,7 +55,7 @@ export const POLICIES = [
 - We do not sell your details.
 
 ## Cookies
-- This website uses one cookie, for the admin login only.
+- This website uses one cookie, to keep you logged in to your account.
 
 ## Your choices
 - Contact us to see, correct or delete your details. Some records may have to be kept by law.` },
@@ -66,8 +92,9 @@ export const POLICIES = [
 - Do not have the bike repaired without asking us.
 
 ## Costs
-- You are responsible for damage caused during your rental that insurance does not cover.
-- We will show you the repair estimate.` },
+- The bike must come back without damage. If it is damaged during your rental, you pay the full cost of the repair or of the parts that must be replaced.
+- We take this from the deposit first. If the cost is higher, you pay the rest.
+- We will show you the repair bill or estimate.` },
   { slug: 'fuel-policy', title: 'Fuel Policy', body: `- Fuel is not included in the rent.
 - We note the fuel level at pickup. Return the bike with the same level.
 - If there is less, we charge the missing fuel. Extra fuel is not refunded.

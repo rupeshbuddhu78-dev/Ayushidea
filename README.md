@@ -4,7 +4,7 @@ A bike rental website with an admin panel. React, Vite, Tailwind CSS and Framer 
 
 ## What it does
 
-- **Customers:** bike collection on the homepage, search, filters and sorting, bike pages with photos, specifications and a calendar of free days, rent worked out by day, week and month, booking requests with a booking ID, booking status, contact form, call and WhatsApp buttons, 12 policy pages.
+- **Customers:** bike collection on the homepage, search, filters and sorting, bike pages with photos, specifications and a calendar of free days, rent worked out by day, week and month, customer accounts (sign up, log in), booking requests with a booking ID, all own bookings with their status, one page with all rules and policies, contact form, call and WhatsApp buttons, 12 policy pages.
 - **Admin (`/admin/login`):** dashboard, bikes with photo upload, bookings, customers, enquiries, website settings and policies.
 - Two confirmed bookings can never hold the same bike on the same day. The return day counts as taken.
 - No online payment. Customers pay when they collect the bike.
@@ -55,8 +55,9 @@ Demo photos come from Wikimedia Commons under Creative Commons licences. The nam
 |---|---|---|
 | `/api/auth` | login, first setup | password, logout |
 | `/api/bikes` | list, one bike | add, edit, delete, photos |
-| `/api/bookings` | create, look up by ID and mobile | list, change status |
-| `/api/users` | | customers |
+| `/api/account` | sign up, log in, own bookings, password | |
+| `/api/bookings` | create (logged-in customers) | list, change status |
+| `/api/users` | | customers, set a new password |
 | `/api/enquiries` | send | list, mark, delete |
 | `/api/settings`, `/api/policies` | read | change |
 | `/api/dashboard` | | numbers and charts |

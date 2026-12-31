@@ -1,15 +1,22 @@
-import { useEffect, useState } from 'react';
-import { api } from '../lib/api.js';
+import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { api, query, useApi } from '../lib/api.js';
+import { loginLink, useAccount } from '../lib/account.jsx';
 import { useTitle } from '../lib/site.jsx';
-import { forgetBooking, saveBooking, savedBookings } from '../lib/format.js';
+import { phoneText } from '../lib/format.js';
 import BookingCard from '../components/BookingCard.jsx';
-import { Field, Note } from '../components/ui.jsx';
-const find = (body) => api('/bookings/lookup', { method: 'POST', body }).then((d) => d.booking);
+import { Dialog, Empty, Field, Note, Pager, Problem, Spinner } from '../components/ui.jsx';
+
+function Password({ onClose }) {
+  const [state, set] = useState({});
+  async function send(e) { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); if (f.password !== f.again) return set({ error: 'The two new passwords are not the same' }); set({ busy: true }); try { await api('/account/password', { method: 'POST', body: { old: f.old, password: f.password } }); set({ ok: 'Password changed. Other devices are logged out.' }); } catch (x) { set({ error: x.message }); } }
+  return <Dialog title="Change password" onClose={onClose}><form onSubmit={send} className="space-y-4"><Field label="Old password" name="old" type="password" required autoComplete="current-password" /><Field label="New password" name="password" type="password" required minLength={8} autoComplete="new-password" hint="At least 8 characters" /><Field label="New password again" name="again" type="password" required autoComplete="new-password" /><Note {...state} />{!state.ok && <button className="btn btn-hot" disabled={state.busy}>Change password</button>}</form></Dialog>;
+}
 export default function MyBookings() {
-  useTitle('My bookings'); const [list, setList] = useState([]), [state, set] = useState({});
-  useEffect(() => { let on = true; Promise.allSettled(savedBookings().map(find)).then((r) => on && setList((l) => [...l, ...r.filter((x) => x.value && !l.some((y) => y.bookingId === x.value.bookingId)).map((x) => x.value)])); return () => { on = false; }; }, []);
-  async function look(e) { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); set({ busy: true }); try { const b = await find(f); saveBooking({ bookingId: b.bookingId, mobile: f.mobile }); setList((l) => [b, ...l.filter((x) => x.bookingId !== b.bookingId)]); set({}); } catch (x) { set({ error: x.message }); } }
-  return <div className="wrap max-w-4xl pt-10"><h1 className="h2">My bookings</h1><p className="mb-6 mt-3 text-lg text-mute">Enter your booking ID and the mobile number you booked with.</p>
-    <form onSubmit={look} className="card mb-8 grid items-end gap-4 p-5 sm:grid-cols-[1fr_1fr_auto]"><Field label="Booking ID" name="bookingId" required placeholder="BK..." autoCapitalize="characters" /><Field label="Mobile number" name="mobile" type="tel" inputMode="numeric" required /><button className="btn btn-hot" disabled={state.busy}>Find booking</button><div className="sm:col-span-3"><Note error={state.error} /></div></form>
-    <div className="space-y-5">{list.map((b) => <BookingCard key={b.bookingId} b={b}><button className="text-sm text-mute hover:text-ember" onClick={() => { forgetBooking(b.bookingId); setList(list.filter((x) => x !== b)); }}>Hide on this device</button></BookingCard>)}</div></div>;
+  const { account, ready, logout } = useAccount(), [page, setPage] = useState(1), [pw, setPw] = useState(false), [err, setErr] = useState(''), { data, error, reload } = useApi(account ? '/account/bookings' + query({ page }) : null);
+  useTitle('My bookings'); if (!ready) return <Spinner />; if (!account) return <Navigate to={loginLink('/my-bookings')} replace />;
+  return <div className="wrap max-w-4xl pt-10"><h1 className="h2">My bookings</h1>
+    <div className="card mb-8 mt-6 flex flex-wrap items-center justify-between gap-4 p-5"><div className="min-w-0"><p className="text-lg font-semibold">{account.name}</p><p className="break-words text-mute">{phoneText(account.mobile)}, {account.email}</p></div><div className="flex flex-wrap gap-2"><button className="btn btn-line btn-sm" onClick={() => setPw(true)}>Change password</button><button className="btn btn-line btn-sm" onClick={() => logout().catch((e) => setErr(e.message))}>Log out</button></div></div><Note error={err} />
+    {error ? <Problem text={error} retry={reload} /> : !data ? <Spinner /> : !data.items.length ? <Empty title="No bookings yet"><p>Every bike you book appears here with its status.</p><Link to="/bikes" className="btn btn-hot mt-5">Choose a bike</Link></Empty> : <div className="space-y-5">{data.items.map((b) => <BookingCard key={b.bookingId} b={b} />)}</div>}
+    <Pager page={data?.page} pages={data?.pages} onPage={(p) => { setPage(p); window.scrollTo({ top: 0 }); }} />{pw && <Password onClose={() => setPw(false)} />}</div>;
 }

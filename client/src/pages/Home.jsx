@@ -35,7 +35,7 @@ function Featured() {
   </section>;
 }
 const WHY = [['The price is on the bike', 'Day, week and month prices are on every card. The total for your dates appears before you give us your details.'], ['The deposit is no surprise', 'You see the refundable deposit next to the rent, and the policy says what happens to it.'], ['You see the free days', 'Each bike has its own calendar. Days that are already booked cannot be picked.'], ['You pay at pickup', 'No card and no online payment. Look at the bike first, then pay.']];
-const HOW = [['Choose', 'Pick a bike and your pickup and return days.'], ['Request', 'Send your name, number and licence details. You get a booking ID.'], ['Confirm', 'We check the request and confirm it. Follow the status under My bookings.'], ['Ride', 'Bring your original documents, pay the rent and deposit, and go.']];
+const HOW = [['Choose', 'Pick a bike and your pickup and return days.'], ['Request', 'Sign up once, then send your request. You get a booking ID.'], ['Confirm', 'We check the request and confirm it. Follow the status under My bookings.'], ['Ride', 'Bring your original documents, pay the rent and deposit, and go.']];
 
 export default function Home() {
   const { site } = useSite(), hero = site.heroImages[0], [one, ...rest] = site.heroTitle.split(/(?<=[.!?])\s+/); useTitle('');

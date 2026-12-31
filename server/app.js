@@ -8,6 +8,7 @@ import { CLIENT_ORIGIN } from './config.js';
 import { connect, dbReady } from './db.js';
 import { HttpError } from './lib/errors.js';
 import { apiLimit } from './middleware/limits.js';
+import account from './routes/account.js';
 import auth from './routes/auth.js';
 import bikes from './routes/bikes.js';
 import bookings from './routes/bookings.js';
@@ -33,7 +34,7 @@ api.use(cors({ origin: CLIENT_ORIGIN.length ? CLIENT_ORIGIN : false, credentials
 api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 api.use(apiLimit, express.json({ limit: '300kb' }));
 api.use(async (req, res, next) => { await connect(); next(); });
-api.use('/auth', auth); api.use('/bikes', bikes); api.use('/bookings', bookings); api.use('/users', users);
+api.use('/auth', auth); api.use('/account', account); api.use('/bikes', bikes); api.use('/bookings', bookings); api.use('/users', users);
 api.use('/enquiries', enquiries); api.use('/settings', settings); api.use('/policies', policies); api.use('/dashboard', dashboard);
 api.use((req, res, next) => next(new HttpError(404, 'Not found')));
 app.use('/api', api);
