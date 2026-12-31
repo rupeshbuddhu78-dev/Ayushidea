@@ -30,6 +30,7 @@ While changing code, run `npm run dev:server` and `npm run dev` in two terminals
 | `MONGODB_PASSWORD` | no | Put in place of `YOUR_PASSWORD`, any character works |
 | `DB_NAME` | no | Database name, `bikerental` if empty |
 | `JWT_SECRET` | yes | Long random text that signs the admin login |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | recommended | Admin login (password 8 to 72 characters). Forgot it? Change it here and deploy again |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for photo upload | From Cloudinary, Settings, API Keys |
 | `CLIENT_ORIGIN` | no | Only if the frontend runs on another address |
 
@@ -41,7 +42,7 @@ Never put these values in the code or on GitHub.
 2. In Render, create a Web Service from this repository, or a Blueprint, which reads `render.yaml`.
 3. Build command `npm install && npm run build`, start command `npm start`, health check `/healthz`.
 4. Add the settings above and deploy.
-5. Open `/admin/login` at once and create the admin account. The first visitor can do this one time; after that it is closed.
+5. Log in at `/admin/login` with `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Without these settings the first visitor of that page creates the admin account, so set them before the first deploy.
 
 ## First run
 

@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { MONGODB_URI, DB_NAME } from './config.js';
 import { HttpError } from './lib/errors.js';
 import { seed } from './seed.js';
+import { adminFromSettings } from './admin-setup.js';
 import { Admin, Booking, Bike } from './models/index.js';
 
 mongoose.set('strictQuery', true);
@@ -15,6 +16,7 @@ export async function connect() {
   connecting ??= (async () => {
     await mongoose.connect(MONGODB_URI, { dbName: DB_NAME, serverSelectionTimeoutMS: 10000 });
     await Promise.all([Admin.init(), Booking.init(), Bike.init()]); // unique indexes must exist before the first write
+    await adminFromSettings();
     await seed();
     console.log('Connected to MongoDB');
   })();

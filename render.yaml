@@ -10,6 +10,8 @@ services:
     envVars:
       - { key: DB_NAME, value: bikerental }
       - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_USERNAME, value: admin }
+      - { key: ADMIN_PASSWORD, sync: false }
       - { key: MONGODB_URI, sync: false }
       - { key: MONGODB_PASSWORD, sync: false }
       - { key: CLOUDINARY_CLOUD_NAME, sync: false }

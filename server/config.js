@@ -6,6 +6,8 @@ export const ON_RENDER = !!process.env.RENDER;
 export const PROD = env('NODE_ENV') === 'production' || ON_RENDER;
 export const MONGODB_URI = env('MONGODB_URI').replace('YOUR_PASSWORD', () => encodeURIComponent(env('MONGODB_PASSWORD')) || 'YOUR_PASSWORD');
 export const DB_NAME = env('DB_NAME') || 'bikerental';
+export const ADMIN_USERNAME = env('ADMIN_USERNAME') || 'admin';
+export const ADMIN_PASSWORD = env('ADMIN_PASSWORD');
 export const CLIENT_ORIGIN = env('CLIENT_ORIGIN').split(',').map((s) => s.trim()).filter(Boolean);
 export const CLOUDINARY = { name: env('CLOUDINARY_CLOUD_NAME'), key: env('CLOUDINARY_API_KEY'), secret: env('CLOUDINARY_API_SECRET') };
 export const CLOUDINARY_ON = !!(CLOUDINARY.name && CLOUDINARY.key && CLOUDINARY.secret);
