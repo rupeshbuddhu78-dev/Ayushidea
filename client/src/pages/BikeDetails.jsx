@@ -1,3 +1,4 @@
+import { bikeTitle } from '../../../shared/seo.js';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -22,7 +23,7 @@ const List = ({ title, items }) => items.length > 0 && <section><h2 className="m
 
 export default function BikeDetails() {
   const { slug } = useParams(), [sp] = useSearchParams(), go = useNavigate(), { site } = useSite(), { data, error, reload } = useApi('/bikes/' + encodeURIComponent(slug)), [picked, setPicked] = useState(null), bike = data?.bike;
-  useTitle(bike?.name || 'Bike');
+  useTitle(bike ? bikeTitle(bike.name) : '');
   if (error) return <Problem text={error} retry={reload} />; if (!data) return <Spinner />;
   const asked = { from: sp.get('from') || '', to: sp.get('to') || '' }, range = picked || (asked.from && asked.to && !data.busy.some((b) => overlaps(b, asked)) ? asked : { from: '', to: '' });
   const price = range.from && range.to ? quote(bike.price, rentalDays(range.from, range.to)) : null;

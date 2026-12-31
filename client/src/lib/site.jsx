@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { useApi } from './api.js';
 
-const EMPTY = { name: '', logo: '', heroTitle: 'Find Your Ride. Own The Road.', heroText: '', heroImages: [], banner: { text: '', link: '' }, phone: '', whatsapp: '', email: '', address: '', hours: '', social: {}, about: '', faqs: [], testimonials: [] };
+const EMPTY = { name: '', logo: '', heroTitle: 'Bike On Rent In Patna. Own The Road.', heroText: '', heroImages: [], banner: { text: '', link: '' }, phone: '', whatsapp: '', email: '', address: '', hours: '', social: {}, about: '', faqs: [], testimonials: [] };
 const Site = createContext({ site: EMPTY });
 export const useSite = () => useContext(Site);
 export function SiteProvider({ children }) {
@@ -11,5 +11,5 @@ export function SiteProvider({ children }) {
 }
 export function useTitle(title) {
   const { site } = useSite();
-  useEffect(() => { document.title = [title, site.name].filter(Boolean).join(' | ') || 'Bike rental'; }, [title, site.name]);
+  useEffect(() => { if (title && site.name) document.title = `${title} | ${site.name}`; }, [title, site.name]);
 }

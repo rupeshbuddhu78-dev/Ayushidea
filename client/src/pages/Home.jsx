@@ -1,3 +1,4 @@
+import { TITLES } from '../../../shared/seo.js';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -6,6 +7,7 @@ import { query, useApi } from '../lib/api.js';
 import { useSite, useTitle } from '../lib/site.jsx';
 import { addDays, inr, PLANS, today } from '../lib/format.js';
 import BikeCard, { CardGhosts, CardGrid } from '../components/BikeCard.jsx';
+import { AreaLinks } from './Patna.jsx';
 import ContactBlock from '../components/ContactBlock.jsx';
 import { Empty, Photo, Problem, Reveal, Toggle } from '../components/ui.jsx';
 
@@ -38,7 +40,7 @@ const WHY = [['The price is on the bike', 'Day, week and month prices are on eve
 const HOW = [['Choose', 'Pick a bike and your pickup and return days.'], ['Request', 'Sign up once, then send your request. You get a booking ID.'], ['Confirm', 'We check the request and confirm it. Follow the status under My bookings.'], ['Ride', 'Bring your original documents, pay the rent and deposit, and go.']];
 
 export default function Home() {
-  const { site } = useSite(), hero = site.heroImages[0], [one, ...rest] = site.heroTitle.split(/(?<=[.!?])\s+/); useTitle('');
+  const { site } = useSite(), hero = site.heroImages[0], [one, ...rest] = site.heroTitle.split(/(?<=[.!?])\s+/); useTitle(TITLES['/']);
   return <>
     <section className="relative isolate overflow-hidden">
       {hero && <motion.img src={hero.url} alt="" initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.4, ease: 'easeOut' }} className="absolute inset-0 -z-20 size-full object-cover object-[60%_65%]" />}
@@ -57,6 +59,7 @@ export default function Home() {
     <section className="wrap mt-24"><Reveal><h2 className="h2 mb-8">How it works</h2></Reveal><ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{HOW.map(([t, d], i) => <li key={t}><Reveal delay={i * 0.08}><div className="flex items-center gap-4"><span className="plate text-3xl">{i + 1}</span><span className="h-0.5 flex-1 bg-[repeating-linear-gradient(90deg,#55555d_0_14px,transparent_14px_26px)]" /></div><h3 className="mt-4 text-3xl font-bold">{t}</h3><p className="mt-2 text-zinc-300">{d}</p></Reveal></li>)}</ol></section>
     {site.testimonials.length > 0 && <section className="wrap mt-24"><h2 className="h2 mb-8">What riders say</h2><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{site.testimonials.map((t, i) => <Reveal key={i}><figure className="card h-full p-6"><blockquote className="text-lg">{t.text}</blockquote><figcaption className="mt-4 font-semibold text-ember">{t.name}</figcaption></figure></Reveal>)}</div></section>}
     {site.faqs.length > 0 && <section className="wrap mt-24 grid gap-8 lg:grid-cols-[1fr_1.6fr]"><Reveal><h2 className="h2">Questions people ask</h2></Reveal><div className="divide-y divide-line border-y border-line">{site.faqs.map((f, i) => <details key={i} className="group"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold hover:text-ember">{f.q}<ChevronDown className="size-5 shrink-0 text-hot transition-transform group-open:rotate-180" /></summary><p className="max-w-[65ch] pb-5 text-zinc-300">{f.a}</p></details>)}</div></section>}
+    <section className="wrap mt-24"><Reveal><h2 className="h2">Bike rental across Patna</h2><p className="mb-6 mt-4 max-w-[60ch] text-lg text-mute">We rent only in Patna, and riders from every area can book. Pick yours to read more.</p></Reveal><AreaLinks /></section>
     <section className="wrap mt-24" id="contact"><ContactBlock /></section>
   </>;
 }

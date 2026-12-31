@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { CLIENT_ORIGIN } from './config.js';
 import { connect, dbReady } from './db.js';
 import { HttpError } from './lib/errors.js';
+import { robots, seoPage, sitemap } from './seo.js';
 import { apiLimit } from './middleware/limits.js';
 import account from './routes/account.js';
 import auth from './routes/auth.js';
@@ -39,12 +40,15 @@ api.use('/enquiries', enquiries); api.use('/settings', settings); api.use('/poli
 api.use((req, res, next) => next(new HttpError(404, 'Not found')));
 app.use('/api', api);
 
+app.get('/robots.txt', robots);
+app.get('/sitemap.xml', sitemap);
 app.use('/assets', express.static(path.join(DIST, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
 app.use(express.static(DIST, { index: false, maxAge: '1h' }));
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   const page = path.join(DIST, 'index.html');
   if (req.method !== 'GET' || !fs.existsSync(page)) return next(new HttpError(404, 'Not found'));
-  res.set('Cache-Control', 'no-cache').type('html').send(fs.readFileSync(page));
+  const { html, status } = await seoPage(req, fs.readFileSync(page, 'utf8'));
+  res.status(status).set('Cache-Control', 'no-cache').type('html').send(html);
 });
 // All errors end here. Only messages written for people are shown to them.
 app.use((e, req, res, next) => {

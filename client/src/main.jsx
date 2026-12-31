@@ -13,6 +13,7 @@ import BikeDetails from './pages/BikeDetails.jsx';
 import Booking from './pages/Booking.jsx';
 import BookingSuccess from './pages/BookingSuccess.jsx';
 import Auth from './pages/Auth.jsx';
+import Patna from './pages/Patna.jsx';
 import Policies from './pages/Policies.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import { About, Contact, NotFound, PolicyPage } from './pages/Simple.jsx';
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')).render(
       <Route path="login" element={<Auth />} />
       <Route path="signup" element={<Auth signup />} />
       <Route path="policies" element={<Policies />} />
+      <Route path="bike-rental-patna" element={<Patna />} />
       <Route path="about" element={<About />} />
       <Route path="contact" element={<Contact />} />
       <Route path=":slug" element={<PolicyPage />} />

@@ -1,3 +1,4 @@
+import { TITLES } from '../../../shared/seo.js';
 import { useApi } from '../lib/api.js';
 import { useTitle } from '../lib/site.jsx';
 import { Problem, Prose, Spinner } from '../components/ui.jsx';
@@ -5,7 +6,7 @@ import { ChevronDown } from 'lucide-react';
 
 // All rules on one page: the main rules are open, every other policy opens on a tap.
 export default function Policies() {
-  useTitle('Rules and policies'); const { data, error, reload } = useApi('/policies?full=1');
+  useTitle(TITLES['/policies']); const { data, error, reload } = useApi('/policies?full=1');
   if (error) return <Problem text={error} retry={reload} />; if (!data) return <Spinner />;
   const rules = data.policies.find((p) => p.slug === 'rental-rules'), rest = data.policies.filter((p) => p !== rules);
   return <div className="wrap pt-10"><h1 className="h2">Rules and policies</h1><p className="mb-8 mt-3 max-w-xl text-lg text-mute">Read these before you book. They apply to every rental.</p>

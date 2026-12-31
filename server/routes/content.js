@@ -9,7 +9,7 @@ import { enquiryLimit } from '../middleware/limits.js';
 import { dropPhotos } from '../lib/cloudinary.js';
 import { CLOUDINARY_ON } from '../config.js';
 
-const plain = ({ _id, __v, key, demoAdded, createdAt, updatedAt, ...s }) => s;
+const plain = ({ _id, __v, key, demoAdded, patnaAdded, createdAt, updatedAt, ...s }) => s;
 export const settings = Router();
 settings.get('/', async (req, res) => res.json({ settings: plain(await WebsiteSettings.findOne({ key: 'site' }).lean()) }));
 settings.get('/storage', requireAdmin, (req, res) => res.json({ cloudinary: CLOUDINARY_ON }));

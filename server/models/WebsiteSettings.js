@@ -10,5 +10,6 @@ export const WebsiteSettings = model('WebsiteSettings', new Schema({
   about: { type: String, default: '' },
   faqs: [{ _id: false, q: String, a: String }],
   testimonials: [{ _id: false, name: String, text: String }],
+  patnaAdded: { type: Boolean, default: false },
   demoAdded: { type: Boolean, default: false },
 }, { timestamps: true }));

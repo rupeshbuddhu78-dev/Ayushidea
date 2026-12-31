@@ -31,6 +31,7 @@ While changing code, run `npm run dev:server` and `npm run dev` in two terminals
 | `DB_NAME` | no | Database name, `bikerental` if empty |
 | `JWT_SECRET` | yes | Long random text that signs the admin login |
 | `ADMIN_MOBILE`, `ADMIN_PASSWORD` | recommended | Admin login: 10-digit mobile number and password (password 8 to 72 characters). Forgot it? Change it here and deploy again |
+| `SITE_URL` | optional | Public address for search engines when you use your own domain |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for photo upload | From Cloudinary, Settings, API Keys |
 | `CLIENT_ORIGIN` | no | Only if the frontend runs on another address |
 

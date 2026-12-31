@@ -42,7 +42,7 @@ export const bookingSchema = z.object({
   agree: z.literal(true, { errorMap: () => ({ message: 'Please accept the rental terms' }) }),
 });
 export const statusSchema = z.object({ status: z.enum(STATUSES), note: opt(300) });
-export const enquirySchema = z.object({ name: text('Name', 80), mobile, email: z.union([z.literal(''), email]).optional().default(''), message: text('Message', 1500) });
+export const enquirySchema = z.object({ name: text('Name', 80), mobile, email: z.string({ required_error: 'Email is required' }).trim().min(1, 'Email is required').pipe(email), message: text('Message', 1500) });
 export const settingsSchema = z.object({
   name: text('Website name', 60), logo: link.optional().default(''), heroTitle: text('Hero heading', 120), heroText: opt(300), heroImages: z.array(image).max(6).optional().default([]),
   banner: z.object({ text: opt(160), link: z.string().trim().max(300).refine((v) => !v || /^(https:\/\/|\/(?!\/))[^\s"'<>]*$/.test(v), 'The banner link must start with https:// or /').optional().default('') }),

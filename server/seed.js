@@ -31,14 +31,17 @@ const OUTDATED = [
 ];
 const OLD_ANSWER = 'you can see the status under My Bookings with your booking ID and mobile number.', NEW_ANSWER = 'you can see the status in your account under My bookings.';
 
+const AREA_FAQ = { q: 'Which areas of Patna do you cover?', a: 'Riders from all of Patna can book, including Boring Road, Kankarbagh, Bailey Road, Patna Junction, Danapur, Patliputra, Phulwari Sharif and Patna City. We rent only in Patna. Call us to agree on where you collect the bike.' };
 const SITE = {
   name: 'BikeRent',
-  heroTitle: 'Find Your Ride. Own The Road.',
-  heroText: 'Pick a bike, choose your dates and see the full price before you book.',
+  heroTitle: 'Bike On Rent In Patna. Own The Road.',
+  heroText: 'Bikes and scooters by the day, week or month, for all areas of Patna. See the full price before you book.',
+  phone: '9341873833', whatsapp: '9341873833', address: 'Patna, Bihar',
   heroImages: [photo('Harley-davidson-sportster-iron-883.jpg', 'Alek Kirstein, CC BY-SA 2.0', 1280)],
-  about: 'We rent motorcycles and scooters by the day, week and month.\n\nEvery bike on this website shows its rent, its refundable deposit, the documents you need and the days it is free. You send a booking request, we confirm it, and you pay when you collect the bike.',
+  about: 'We rent motorcycles and scooters in Patna by the day, week and month.\n\nEvery bike on this website shows its rent, its refundable deposit, the documents you need and the days it is free. You send a booking request, we confirm it, and you pay when you collect the bike.',
   faqs: [
     { q: 'What do I need to rent a bike?', a: 'Your original driving licence valid for that vehicle, a government photo ID and address proof. Each bike page lists what is needed.' },
+    AREA_FAQ,
     { q: 'When do I pay?', a: 'You pay the rent and the refundable deposit when you collect the bike. No payment is taken on this website.' },
     { q: 'Is my booking final as soon as I send it?', a: 'No. It starts as Pending. We check it and confirm it, and you can see the status in your account under My bookings.' },
     { q: 'How is the rent worked out?', a: 'By days. A stay of 7 days uses the weekly price and 30 days the monthly price, and you are never charged more than the next bigger plan.' },
@@ -55,6 +58,14 @@ export async function seed() {
   }
   const site = await WebsiteSettings.findOne({ key: 'site' }).lean();
   if (site.faqs?.some((f) => f.a.includes(OLD_ANSWER))) await WebsiteSettings.updateOne({ key: 'site' }, { $set: { faqs: site.faqs.map((f) => ({ q: f.q, a: f.a.replace(OLD_ANSWER, NEW_ANSWER) })) } });
+  // Once: contact number and Patna texts for a website that started without them. Anything the owner has written stays.
+  if (!site.patnaAdded) {
+    const old = { phone: '', whatsapp: '', address: '', heroTitle: 'Find Your Ride. Own The Road.', heroText: 'Pick a bike, choose your dates and see the full price before you book.', about: SITE.about.replace('scooters in Patna by', 'scooters by') };
+    for (const k of Object.keys(old)) await WebsiteSettings.updateOne({ key: 'site', [k]: old[k] }, { $set: { [k]: SITE[k] } });
+    const { faqs = [] } = await WebsiteSettings.findOne({ key: 'site' }).lean();
+    if (!faqs.some((f) => f.q === AREA_FAQ.q)) await WebsiteSettings.updateOne({ key: 'site' }, { $set: { faqs: [...faqs, AREA_FAQ] } });
+    await WebsiteSettings.updateOne({ key: 'site' }, { $set: { patnaAdded: true } });
+  }
   // The flag is claimed first, so demo bikes never come back after the admin deletes them.
   const first = await WebsiteSettings.findOneAndUpdate({ key: 'site', demoAdded: { $ne: true } }, { $set: { demoAdded: true } });
   if (first && !(await Bike.countDocuments({}))) {

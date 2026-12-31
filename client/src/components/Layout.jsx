@@ -48,7 +48,7 @@ export default function Layout() {
             {site.email && <p><a className="flex gap-2.5 break-all hover:text-ember" href={`mailto:${site.email}`}><Mail className="mt-1 size-4 shrink-0 text-hot" />{site.email}</a></p>}
             <div className="flex gap-2 pt-1">{SOCIAL.filter(([k]) => site.social[k]).map(([k, I, t]) => <a key={k} href={site.social[k]} target="_blank" rel="noreferrer" aria-label={t} className="btn btn-line btn-sm px-2.5"><I className="size-4" /></a>)}</div>
           </div>
-          <nav aria-label="Pages in footer"><h2 className="mb-4 text-xl font-bold">Pages</h2><ul className="space-y-1">{LINKS.map(([to, t]) => <li key={to}><Link className="inline-block py-1 text-zinc-300 hover:text-ember" to={to}>{t}</Link></li>)}</ul></nav>
+          <nav aria-label="Pages in footer"><h2 className="mb-4 text-xl font-bold">Pages</h2><ul className="space-y-1">{[...LINKS, ['/bike-rental-patna', 'Bike rental in Patna']].map(([to, t]) => <li key={to}><Link className="inline-block py-1 text-zinc-300 hover:text-ember" to={to}>{t}</Link></li>)}</ul></nav>
           <nav aria-label="Policies"><h2 className="mb-4 text-xl font-bold">Policies</h2><ul className="gap-x-8 sm:columns-2">{data?.policies?.map((p) => <li key={p.slug}><Link className="inline-block py-1 text-zinc-300 hover:text-ember" to={'/' + p.slug}>{p.title}</Link></li>)}</ul></nav>
         </div>
         <div className="border-t border-line"><p className="wrap py-5 text-sm text-mute">© {new Date().getFullYear()} {site.name}</p></div>

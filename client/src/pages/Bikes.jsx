@@ -1,3 +1,4 @@
+import { TITLES } from '../../../shared/seo.js';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
@@ -8,7 +9,7 @@ import BikeCard, { CardGhosts, CardGrid } from '../components/BikeCard.jsx';
 import { Check, Empty, Field, Pager, Problem, Toggle } from '../components/ui.jsx';
 
 export default function Bikes() {
-  useTitle('All bikes');
+  useTitle(TITLES['/bikes']);
   const [sp, setSp] = useSearchParams(), f = Object.fromEntries(sp), [plan, setPlan] = useState('daily'), [open, setOpen] = useState(false), [q, setQ] = useState(f.q || '');
   const change = (o) => setSp(new URLSearchParams(query({ ...f, page: '', ...o })), { replace: true });
   useEffect(() => { if (q === (f.q || '')) return; const t = setTimeout(() => change({ q }), 350); return () => clearTimeout(t); }, [q]);
